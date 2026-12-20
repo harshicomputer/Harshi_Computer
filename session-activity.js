@@ -12,8 +12,8 @@
     if(leaving)return; leaving=true;
     try{
       if(window.supabase && window.supabase.createClient){
-        var db=window.__hcActivitySupabase;
-        if(db && db.auth) await db.auth.signOut({scope:"local"});
+        var db=window.supabase.createClient("https://khwzoolgjzghdixlclwu.supabase.co","sb_publishable_ooB9J-BxQ11AFzYURjthcw_G90Zyb6P");
+        await db.auth.signOut({scope:"local"});
       }
     }catch(e){}
     window.location.replace("/");
