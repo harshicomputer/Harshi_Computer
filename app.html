@@ -2207,30 +2207,39 @@ function resetInactivityTimer(){
   recordInactivityActivity();
   if(inactivityTimer===null) inactivityTimer=setInterval(checkInactivityDeadline,INACTIVITY_CHECK_EVERY);
 }
-// Capture real data-entry events as well as pointer/keyboard activity, including nested form controls.
-["mousemove","mousedown","mouseup","keydown","keyup","scroll","touchstart","touchend","click","pointerdown","pointerup","pointermove","wheel","input","beforeinput","change","paste","compositionstart","compositionupdate","compositionend","focus","focusin","dragover","dragstart","drop","select","submit","touchmove"].forEach(function(evt){
+// Record genuine user activity across the complete workspace.
+const INACTIVITY_ACTIVITY_EVENTS=["mousemove","mousedown","mouseup","keydown","keyup","scroll","touchstart","touchend","click","pointerdown","pointerup","pointermove","wheel","input","beforeinput","change","paste","compositionstart","compositionupdate","compositionend","focus","focusin","dragover","dragstart","drop","select","submit","touchmove"];
+INACTIVITY_ACTIVITY_EVENTS.forEach(function(evt){
   document.addEventListener(evt,resetInactivityTimer,{passive:true,capture:true});
 });
-// Loan is displayed in a same-origin iframe. Its events do not bubble to the parent,
-// so count activity inside Loan to prevent a false inactivity logout while the user is working there.
-function bindLoanFrameActivity(){
-  const frame=document.querySelector("#personalLoanSection iframe");
-  if(!frame || frame.dataset.activityBound==="1") return;
-  frame.dataset.activityBound="1";
+// Activity inside an iframe does not bubble into the parent document. Bind every
+// same-origin workspace iframe (not only Loan), including frames added later.
+function bindWorkspaceFrameActivity(frame){
+  if(!frame || frame.dataset.hcActivityBound==="1") return;
+  frame.dataset.hcActivityBound="1";
   const bind=()=>{
     try{
       const doc=frame.contentDocument;
       if(!doc) return;
-      ["mousemove","mousedown","keydown","scroll","touchstart","click","pointerdown","input","change"].forEach(function(evt){
+      INACTIVITY_ACTIVITY_EVENTS.forEach(function(evt){
         doc.addEventListener(evt,resetInactivityTimer,{passive:true,capture:true});
       });
       frame.contentWindow.addEventListener("focus",resetInactivityTimer);
-    }catch(e){console.warn("Loan frame activity bridge unavailable:",e);}
+      frame.contentWindow.addEventListener("blur",function(){});
+    }catch(e){console.warn("Workspace iframe activity bridge unavailable:",e);}
   };
   frame.addEventListener("load",bind);
   bind();
 }
-bindLoanFrameActivity();
+function bindAllWorkspaceFrames(){
+  document.querySelectorAll("iframe").forEach(bindWorkspaceFrameActivity);
+}
+bindAllWorkspaceFrames();
+if(window.MutationObserver){
+  const activityFrameObserver=new MutationObserver(bindAllWorkspaceFrames);
+  activityFrameObserver.observe(document.documentElement,{childList:true,subtree:true});
+}
+window.addEventListener("focus",function(){if(inactivityActive) resetInactivityTimer();});
 window.addEventListener("storage",function(evt){
   if(evt.key===INACTIVITY_STORAGE_KEY && inactivityActive && Number(evt.newValue)>inactivityLastActivity){
     inactivityLastActivity=Number(evt.newValue);
