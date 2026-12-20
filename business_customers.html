@@ -56,4 +56,4 @@ function renderDocuments(){const rows=selectedCustomer?documents.filter(d=>d.cus
 async function openDoc(id,download){const d=documents.find(x=>x.id===id);if(!d)return;const {data,error}=await db.storage.from(BUCKET).createSignedUrl(d.storage_path,90,download?{download:d.original_filename}:{});if(error){note("फाइल नहीं खुली: "+error.message,true);return}window.open(data.signedUrl,"_blank","noopener")}
 async function deleteDoc(id){const d=documents.find(x=>x.id===id);if(!d||!confirm("क्या यह दस्तावेज़ स्थायी रूप से हटाना चाहते हैं?"))return;const {error}=await db.from("business_customer_documents").delete().eq("id",id);if(error)return note("रिकॉर्ड नहीं हटाया: "+error.message,true);const {error:se}=await db.storage.from(BUCKET).remove([d.storage_path]);if(se)console.warn("Storage cleanup issue",se.message);await loadData();if(selectedCustomer)await selectCustomer(selectedCustomer.id);note("दस्तावेज़ हटाया गया।")}
 init();
-</script><script src="./session-activity.js"></script></body></html>
+</script><script src="./session-activity.js?v=20261220"></script></body></html>
