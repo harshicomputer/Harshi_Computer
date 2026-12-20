@@ -141,4 +141,4 @@ $("txnForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)retur
 // Inactivity is handled consistently by session-activity.js.
 init();
 window.addEventListener("error",e=>{console.error("Bank page script error:",e.error||e.message);const m=document.getElementById("msg");if(m)m.textContent="पेज में JavaScript त्रुटि: "+(e.message||"अज्ञात त्रुटि")+" · कृपया Refresh करें।";});
-</script><script src="./session-activity.js"></script></body></html>
+</script><script src="./session-activity.js?v=20261220"></script></body></html>
