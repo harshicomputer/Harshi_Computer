@@ -194,4 +194,4 @@ async function deleteDoc(id){const d=docs.find(x=>x.id===id);if(!d||!confirm("�
 async function logoutNow(){if(!confirm("क्या आप अभी लॉग आउट करना चाहते हैं?"))return;try{await db.auth.signOut({scope:"local"})}finally{location.href="/"}}
 // Inactivity is handled consistently by session-activity.js.
 init();
-</script><script src="./session-activity.js"></script></body></html>
+</script><script src="./session-activity.js?v=20261220"></script></body></html>
