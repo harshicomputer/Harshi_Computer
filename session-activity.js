@@ -11,6 +11,13 @@
   async function expire(){
     if(leaving)return; leaving=true;
     try{
+      if(!window.supabase || !window.supabase.createClient){
+        await new Promise(function(resolve,reject){
+          var script=document.createElement("script");
+          script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js";
+          script.onload=resolve; script.onerror=reject; document.head.appendChild(script);
+        });
+      }
       if(window.supabase && window.supabase.createClient){
         var db=window.supabase.createClient("https://khwzoolgjzghdixlclwu.supabase.co","sb_publishable_ooB9J-BxQ11AFzYURjthcw_G90Zyb6P");
         await db.auth.signOut({scope:"local"});
