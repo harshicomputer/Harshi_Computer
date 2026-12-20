@@ -2240,6 +2240,8 @@ if(window.MutationObserver){
   activityFrameObserver.observe(document.documentElement,{childList:true,subtree:true});
 }
 window.addEventListener("focus",function(){if(inactivityActive) resetInactivityTimer();});
+// Child workspace modules report activity here; the parent owns the only logout timer.
+window.addEventListener("message",function(event){if(event.origin!==window.location.origin)return;if(event.data&&event.data.type==="HC_WORKSPACE_ACTIVITY"&&inactivityActive)resetInactivityTimer();});
 window.addEventListener("storage",function(evt){
   if(evt.key===INACTIVITY_STORAGE_KEY && inactivityActive && Number(evt.newValue)>inactivityLastActivity){
     inactivityLastActivity=Number(evt.newValue);
