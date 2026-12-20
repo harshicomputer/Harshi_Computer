@@ -450,8 +450,7 @@ async function saveBillDetails(){
  closeBillDetails();await loadLedger();
 }
 async function signOut(){await db.auth.signOut();location.href="app.html"}
-function resetTimer(){clearTimeout(timer);timer=setTimeout(async()=>{await db.auth.signOut();location.href="index.html"},600000)}
-["click","keydown","mousemove","scroll","touchstart"].forEach(e=>document.addEventListener(e,resetTimer,{passive:true}));
+// Inactivity is handled consistently by session-activity.js.
 init();
 </script>
-</body></html>
+<script src="./session-activity.js"></script></body></html>
