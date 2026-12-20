@@ -53,8 +53,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const fmtDate=v=>{if(!v)return"—";const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"-"+m[2]+"-"+m[1]:v};
 function sum(a,k){return a.reduce((s,x)=>s+Number(x[k]||0),0)}
 async function init(){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const s=await db.auth.getSession();if(!s.data.session){location.href="app.html";return;}await loadReports();resetTimer();}
-function resetTimer(){clearTimeout(timer);timer=setTimeout(async()=>{await db.auth.signOut();location.href="index.html";},600000);}
-["click","keydown","mousemove","scroll","touchstart"].forEach(e=>document.addEventListener(e,resetTimer,{passive:true}));
+// Inactivity is handled consistently by session-activity.js.
 async function loadReports(){
  const fy=document.getElementById("fy").value.trim();if(!/^\d{4}-\d{2}$/.test(fy)){alert("वित्तीय वर्ष 2026-27 जैसे लिखें।");return;}
  document.getElementById("message").textContent="रिपोर्ट तैयार हो रही है...";
@@ -99,4 +98,4 @@ function exportCsv(){
 async function signOut(){clearTimeout(timer);await db.auth.signOut();location.href="app.html";}
 init();
 </script>
-</body></html>
+<script src="./session-activity.js"></script></body></html>
