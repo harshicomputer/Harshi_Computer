@@ -287,17 +287,14 @@ document.getElementById("paymentForm").addEventListener("submit",async e=>{
   msg.className="success";msg.textContent=newOutstanding<=0?"Payment सेव हो गया और Loan स्वतः Closed हो गया।":"Payment सेव हो गया।";
   await refresh();setTimeout(closePayment,500)
 })
-let securityIdleTimer;
-function resetSecurityIdleTimer(){
-  clearTimeout(securityIdleTimer);
-  securityIdleTimer=setTimeout(async()=>{
-    try{if(db)await db.auth.signOut({scope:"local"});}catch(e){}
-    location.href="/";
-  },600000);
+// The parent app owns the single 10-minute inactivity policy.
+ // Never sign out from this iframe: report all real activity to the parent instead.
+function reportWorkspaceActivity(){
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"HC_WORKSPACE_ACTIVITY"},window.location.origin);}catch(e){}
 }
-["mousemove","mousedown","keydown","scroll","touchstart","click"].forEach(evt=>window.addEventListener(evt,resetSecurityIdleTimer,{passive:true}));
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")resetSecurityIdleTimer();});
-resetSecurityIdleTimer();
+["mousemove","mousedown","mouseup","keydown","keyup","scroll","touchstart","touchend","click","pointerdown","pointerup","pointermove","wheel","input","beforeinput","change","paste","focus","focusin","dragover","drop","submit"].forEach(evt=>window.addEventListener(evt,reportWorkspaceActivity,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reportWorkspaceActivity();});
+reportWorkspaceActivity();
 init().catch(e=>{console.error(e);document.body.insertAdjacentHTML("afterbegin",'<div style="background:#fee2e2;color:#991b1b;padding:10px;text-align:center">Loan data load नहीं हो पाया: '+esc(e.message)+'</div>')});
 async function logoutNow(){if(!confirm("क्या आप अभी लॉग आउट करना चाहते हैं?"))return;try{if(window.parent&&window.parent!==window&&window.parent.signOut){await window.parent.signOut()}else{const s=window.supabase?.createClient?.("https://khwzoolgjzghdixlclwu.supabase.co","sb_publishable_ooB9J-BxQ11AFzYURjthcw_G90Zyb6P");if(s)await s.auth.signOut({scope:"local"})}}finally{location.href="index.html"}}
 </script></body></html>
